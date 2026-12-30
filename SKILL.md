@@ -219,23 +219,23 @@ compatibility: Bundled gate scripts need Python 3 (standard library only) and a 
 
 ---
 
-## Python 脚本硬门禁（v0.4）
+## Python 脚本硬门禁（请求记录 v1）
 
-本 skill 仓内脚本路径固定为相对 skill 目录的 `scripts/gate_final.py`。开始阶段 A 调研前运行：
+从 skill 根目录运行。先读 scripts/README.md 的八字段示例。将本次用户原话和后续确认存入私有临时文件 user.txt，建立 request.json。不得虚构用户确认或免问依据。分叉明显时引用原话中的具体用途作为免问标签和依据，否则短问。拒答则保留待索取项，禁止按猜测检索。遇到禁止搜索的指示选择 no_search。
 
-```bash
-python3 <skill_dir>/scripts/gate_final.py --mode pre-research --user-utterance-file <user.txt> --clarify-state clarified|skipped|not_needed --fork-label "已锁定分叉"
-```
-
-出终稿前必须运行：
+所有路径（包括纯任务、润色、禁搜）先在调研或改写前执行，以下文件名指向本次私有目录。
 
 ```bash
-python3 <skill_dir>/scripts/gate_final.py --mode final --draft-file <draft.md> --clarify-state clarified|skipped|not_needed --fork-label "已锁定分叉" --lang zh|en
+python3 scripts/gate_final.py --mode pre-research --user-utterance-file "$d/user.txt" --meta-file "$d/request.json" --receipt-file "$d/decision.json"
 ```
 
-`pre-research` 失败时只短问，不得开搜或出六段；`final` 非 0 时不得交付六段代码块。脚本 stdout 提供 JSON 汇总，stderr 给中文原因；对用户说明「门禁未过：…」，修正后重跑。需要时可用 `--meta-file <meta.json>` 提供 clarify_state/fork_label。不得先交稿再补跑。
+失败则停止，缺信息时只短问。仅成功且 research_allowed 为真才可调研。分叉、用户原话或记录变更必须重跑并生成新回执，禁止自行拼写回执。完成改写后使用相同原话、记录和回执核验六段正文。
 
-`<skill_dir>` 指本 SKILL.md 所在目录（安装时须保留同级 `scripts/`）。
+```bash
+python3 scripts/gate_final.py --mode final --user-utterance-file "$d/user.txt" --meta-file "$d/request.json" --receipt-file "$d/decision.json" --draft-file "$d/draft.md"
+```
+
+仅退出 0 且 delivery_allowed 为真允许交付。text-only 只用于诊断。失败先修复重跑，不得先交后验。回执仅检查输入一致性，仍需核实来源和原意。
 
 若宿主无法执行 Python 或 shell：按 `scripts/README.md` 列出的同等检查项（澄清状态、六段标题与顺序、任务背景无 meta、自检清单）逐条人工核对；交付说明须写「门禁脚本未运行（宿主无执行能力），已人工核对」，不得声称已通过脚本门禁。
 

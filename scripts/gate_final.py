@@ -1,45 +1,77 @@
 #!/usr/bin/env python3
-"""Single entry point for oral-to-prompt hard gates."""
-import argparse,json,sys
+"""Separate text diagnostics, pre-research decisions and delivery authorization."""
+import argparse
+import json
 from pathlib import Path
+import sys
+
 from gate_clarify import check as clarify_check
-from gate_six_sections import check as sections_check
+from gate_six_sections import check as sections_check, parse
 from gate_background_meta import check as meta_check
 from gate_checklist import check as checklist_check
+from request_flow import load_record, check_request, verify_transition
+
+
+def arguments():
+    p = argparse.ArgumentParser()
+    p.add_argument("--mode", required=True, choices=["pre-research", "final", "text-only"])
+    p.add_argument("--draft-file")
+    source = p.add_mutually_exclusive_group()
+    source.add_argument("--user-utterance", default="")
+    source.add_argument("--user-utterance-file")
+    p.add_argument("--clarify-state", choices=["pending", "clarified", "skipped", "not_needed"])
+    p.add_argument("--fork-label")
+    p.add_argument("--lang", choices=["auto", "zh", "en"])
+    p.add_argument("--meta-file")
+    p.add_argument("--receipt-file")
+    a = p.parse_args()
+    if a.mode != "pre-research" and not a.draft_file:
+        p.error("检查终稿必须提供 --draft-file")
+    return a
+
+
+def evaluate(a):
+    source = (Path(a.user_utterance_file).read_text(encoding="utf-8")
+              if a.user_utterance_file else a.user_utterance)
+    record = load_record(a)
+    state = record['clarify_state'] if record else a.clarify_state or 'pending'
+    label = record['fork_label'] if record else a.fork_label or ''
+    lang = record['lang'] if record else a.lang or 'auto'
+    results = {}
+    sections = None
+    if a.mode != "pre-research":
+        draft = Path(a.draft_file).read_text(encoding="utf-8")
+        sections = parse(draft)
+        results["six_sections"] = sections_check(draft, lang, sections=sections)
+        results["background_meta"] = meta_check(draft, sections=sections)
+        results["checklist"] = checklist_check(draft, state, lang, sections=sections)
+    results["clarify"] = clarify_check(source, state, label, evidence=record["evidence"] if record else "")
+    if a.mode != "text-only":
+        errors = check_request(source, record, sections)
+        if not results['clarify']['ok']:
+            errors.append("澄清检查未通过，未授权流程转换")
+        if not errors:
+            errors = verify_transition(a.mode, a.receipt_file, source, record)
+        results['workflow'] = {'ok': not errors, 'reason': errors}
+    reasons = [f"{key}: {why}" for key, result in results.items() for why in result["reason"]]
+    return {"ok": not reasons, "mode": a.mode, "results": results, "reasons": reasons,
+            "research_allowed": not reasons and a.mode == "pre-research" and record['research'] == "run",
+            "delivery_allowed": not reasons and a.mode == "final"}
+
 
 def main():
-    p=argparse.ArgumentParser()
-    p.add_argument("--mode",required=True,choices=["pre-research","final"])
-    p.add_argument("--draft-file")
-    p.add_argument("--user-utterance",default="")
-    p.add_argument("--user-utterance-file")
-    p.add_argument("--clarify-state",default="pending",choices=["pending","clarified","skipped","not_needed"])
-    p.add_argument("--fork-label",default="")
-    p.add_argument("--lang",default="auto",choices=["auto","zh","en"])
-    p.add_argument("--meta-file")
-    a=p.parse_args()
-    utterance=a.user_utterance
+    a = arguments()
     try:
-        if a.user_utterance_file: utterance=Path(a.user_utterance_file).read_text(encoding="utf-8")
-        if a.meta_file:
-            meta=json.loads(Path(a.meta_file).read_text(encoding="utf-8"))
-            a.clarify_state=meta.get("clarify_state",a.clarify_state); a.fork_label=meta.get("fork_label",a.fork_label)
-        results={}
-        if a.mode=="pre-research":
-            results["clarify"]=clarify_check(utterance,a.clarify_state,a.fork_label)
-        else:
-            if not a.draft_file: print("--mode final 必须提供 --draft-file",file=sys.stderr); return 2
-            draft=Path(a.draft_file).read_text(encoding="utf-8")
-            results["six_sections"]=sections_check(draft,a.lang)
-            results["background_meta"]=meta_check(draft)
-            results["checklist"]=checklist_check(draft,a.clarify_state,a.lang)
-            results["clarify"]=clarify_check(utterance,a.clarify_state,a.fork_label)
-    except (OSError,ValueError,json.JSONDecodeError) as e:
-        print(f"文件/元数据错误：{e}",file=sys.stderr); return 2
-    reasons=[f"{name}: {reason}" for name,result in results.items() for reason in result["reason"]]
-    output={"ok":not reasons,"mode":a.mode,"results":results,"reasons":reasons}
-    print(json.dumps(output,ensure_ascii=False))
-    if reasons:
-        print("门禁未过："+"；".join(reasons)+"；禁止出终稿",file=sys.stderr); return 1
+        output = evaluate(a)
+    except (OSError, ValueError) as exc:
+        print(f"文件/元数据错误：{exc}", file=sys.stderr)
+        return 2
+    print(json.dumps(output, ensure_ascii=False))
+    if not output['ok']:
+        print("门禁未过：" + "；".join(output['reasons']) + "；禁止出终稿", file=sys.stderr)
+        return 1
     return 0
-if __name__ == "__main__": raise SystemExit(main())
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

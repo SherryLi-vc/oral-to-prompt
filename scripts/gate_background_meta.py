@@ -2,13 +2,14 @@
 """Reject meta-process language in Task Background / Background."""
 import argparse, json, re, sys
 from pathlib import Path
-SECTION = re.compile(r"^\s{0,3}#{1,6}\s+(.*?)\s*#*\s*$", re.M)
-def check(text, patterns_file=None):
-    heads=list(SECTION.finditer(text)); body=None
-    for i,m in enumerate(heads):
-        if m.group(1).strip().casefold() in {"任务背景","background"}:
-            end=heads[i+1].start() if i+1<len(heads) else len(text)
-            body=text[m.end():end]; break
+from gate_six_sections import parse
+
+
+def check(text, patterns_file=None, *, sections=None):
+    if sections is None:
+        sections = parse(text)
+    body = next((content for name, content in sections
+                 if name.casefold() in {"任务背景", "background"}), None)
     reasons=[]
     if body is None: reasons.append("未找到任务背景/Background 段")
     else:
