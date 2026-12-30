@@ -4,7 +4,7 @@
 
 把口语或草稿整理成六段清楚的提示词。将整个文件夹放入助手的技能目录，保留 [SKILL.md](SKILL.md) 和脚本。
 
-[Python checks](scripts/README.md) · [Examples](docs/examples/) · [MIT](LICENSE)
+[Python checks](scripts/README.md) · [Independent review](docs/review.md) · [Examples](docs/examples/) · [MIT](LICENSE)
 
 ## 安装
 

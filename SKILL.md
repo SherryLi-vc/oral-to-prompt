@@ -4,16 +4,16 @@ description: >-
   用户要把口语命令、草稿或一个角色/岗位名改写成固定六段式系统提示词时使用（通用提示词优化；「私人秘书」只是可选情景代入）。
   触发场景：提到「提示词」「系统提示词」「prompt」「system prompt」「优化 prompt / 优化提示词」「改写命令 / 改写口令」「把这段话写成提示词」，
   或「写一段关于 xxx（角色/岗位）的提示词」「帮我写个 system prompt，角色是 xxx」「给 xxx 助手写提示词」「write a system prompt for a senior xxx」等。
-  点名角色/岗位时先检索「资深且优秀的 xxx」画像（知识/能力/特质/职责边界/常见场景，标【来源】/【推断】，禁止无搜捏造），再归档进六段。点名角色但场景可分叉时先短问锁死再调研；任务背景写执行场景不写要提示词；交付前跑 gate_final。
+  点名角色/岗位且前置流程允许时检索「资深且优秀的 xxx」画像（知识/能力/特质/职责边界/常见场景，标【来源】/【推断】，禁止无搜捏造），再归档进六段。点名角色但场景可分叉时先短问锁死再调研；任务背景写执行场景不写要提示词；交付前跑 gate_final。
   不编造用户事实、不改原意、不执行命令本身；中英跟随。
   不同于 socratic-coach（问清自己的问题）、grill-me（烤方案）、send-on-behalf（外发消息），也不是「现在就扮演这个角色干活」。
   可由 /提示词优化 或 /改写命令 触发。
 license: MIT
-compatibility: Bundled gate scripts need Python 3 (standard library only) and a shell/code-execution tool.
+compatibility: Bundled gate scripts need Python 3.9+ (standard library only) and a shell/code-execution tool.
 ---
 # 提示词优化
 
-> 修订：v0.4：模糊角色澄清 + 任务背景非 meta + Python 脚本硬门禁。
+> v0.5.0 · 请求记录、可选双语渲染、证据追溯与独立复核。
 
 展示名：提示词优化。Skill id：`oral-to-prompt`。边界一句话：**把用户的口语命令、草稿或角色/岗位名，（必要时先做角色调研）改写成固定六段系统提示词，交给任意助手 / system 槽执行；不执行命令本身，不扮演该角色开始干活，不帮用户挖自己的 X，不代发消息，不替用户烤设计方案。**
 
@@ -229,15 +229,19 @@ compatibility: Bundled gate scripts need Python 3 (standard library only) and a 
 python3 scripts/gate_final.py --mode pre-research --user-utterance-file "$d/user.txt" --meta-file "$d/request.json" --receipt-file "$d/decision.json"
 ```
 
-失败则停止，缺信息时只短问。仅成功且 research_allowed 为真才可调研。分叉、用户原话或记录变更必须重跑并生成新回执，禁止自行拼写回执。完成改写后使用相同原话、记录和回执核验六段正文。
+失败则停止，缺信息时只短问。仅成功且 research_allowed 为真才可调研。分叉、用户原话或记录变更必须重跑并生成新回执，禁止自行拼写回执。可将六段正文写入 role、background、objective、requirements、style、constraints 六个 JSON 字段，再用 scripts/render.py --input "$d/parts.json" --lang zh 生成 draft.md（英文用 en，保存 stdout）。程序自动加标题和收尾，不要重复。也可直接写 Markdown。
+
+完成改写后使用相同原话、记录和回执核验六段正文。下面是未调研路径。调研路径必须另加 --evidence-file "$d/evidence.json"，按 scripts/README.md 登记每项调研主张及来源。调研失败且用户明确同意全推断时，以 inference_only 新建前置决定并列出推断。
 
 ```bash
 python3 scripts/gate_final.py --mode final --user-utterance-file "$d/user.txt" --meta-file "$d/request.json" --receipt-file "$d/decision.json" --draft-file "$d/draft.md"
 ```
 
+若 results.assurance.review_status 为 required，把本次 review_id 和核对材料交给独立评阅者或用户。复核原意、身份、遗漏和引文后，宿主传入 --review-file "$d/review.json" 重跑。严禁生成者自行批准。无法复核则告知待复核并暂停交付。角色明确否定、引文无效时先修稿。修改输入、正文或证据后旧审批失效。
+
 仅退出 0 且 delivery_allowed 为真允许交付。text-only 只用于诊断。失败先修复重跑，不得先交后验。回执仅检查输入一致性，仍需核实来源和原意。
 
-若宿主无法执行 Python 或 shell：按 `scripts/README.md` 列出的同等检查项（澄清状态、六段标题与顺序、任务背景无 meta、自检清单）逐条人工核对；交付说明须写「门禁脚本未运行（宿主无执行能力），已人工核对」，不得声称已通过脚本门禁。
+若宿主无法执行 Python 或 shell：按 `scripts/README.md` 列出的同等检查项（澄清状态、六段标题与顺序、任务背景无 meta、自检清单）逐条人工核对。需要独立复核的路径仍须由另一评阅者或用户实际复核；交付说明须写「门禁脚本未运行（宿主无执行能力），已人工核对」，不得声称已通过脚本门禁。
 
 ## 自检清单（交付前）
 

@@ -4,6 +4,7 @@ import re
 import unicodedata
 from urllib.parse import urlsplit
 
+from gate_clarify import load_roles
 from request_flow import fingerprint
 
 
@@ -79,7 +80,14 @@ def role_status(record, role, source):
     head = re.split(r'[，,。.!！;；\n]', role, 1)[0]
     identity = compact(head).strip('-*+')
     prefix = r'(?:(?:你是|你将担任|你扮演|担任|作为)(?:一名|一个)?|youare(?:an?|the)?|actas(?:an?|the)?)?'
-    if re.fullmatch(prefix + re.escape(label), identity) and label in compact(source):
+    # The fork may be a domain, e.g. 企业采购系统 + 产品经理.
+    candidates = {label}
+    for role_name in load_roles():
+        title = compact(role_name)
+        if title in compact(source):
+            candidates.add(label + title)
+    if label in compact(source) and any(re.fullmatch(prefix + re.escape(name), identity)
+                                        for name in candidates):
         return 'literal'
     return 'review'
 
