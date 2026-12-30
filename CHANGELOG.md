@@ -1,4 +1,9 @@
-# Changes
+# 更新记录
+
+## 最新改动
+
+- 新增[离线介绍页](docs/site/index.html)。下载源码后在浏览器里打开，可以切换例子、复制提示词和安装命令。
+- 重写中英文使用说明，补充隐私提醒、参与方法和设计说明。
 
 ## [0.5.0](https://github.com/SherryLi-vc/oral-to-prompt/releases/tag/v0.5.0)
 

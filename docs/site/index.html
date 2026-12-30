@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>oral-to-prompt · 把一句话写成好提示词</title>
+<meta name="description" content="说出你想做的事，让 AI 助手把它整理成六段清楚的提示词。看看改写前后有什么不同。">
+<link rel="icon" href="swallow.svg">
+<link rel="stylesheet" href="style.css">
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></symbol>
+</svg>
+<a class="skip" href="#main">跳到正文</a>
+<header class="wrap">
+<a class="brand" href="#main"><svg aria-hidden="true" viewBox="0 0 48 40"><path d="M2 26Q5 15 16 18Q20 7 44 1Q40 8 28 14L40 11Q36 17 26 21L35 19L29 25Q36 25 46 21L37 29L45 39L25 31Q17 32 8 26Z" fill="currentColor"/><path d="M3 36l8-13" stroke="#C76A42" stroke-width="3"/></svg>oral-to-prompt</a>
+<nav aria-label="主导航"><a href="#examples">看例子</a><a href="#install">怎么安装</a><a href="#questions">常见问题</a><a href="https://github.com/SherryLi-vc/oral-to-prompt">GitHub<svg class="icon out" aria-hidden="true"><use href="#arrow"/></svg></a></nav>
+</header>
+<main id="main">
+<section class="hero wrap">
+<div><h1>把一句话，<br>写成好提示词<span>。</span></h1>
+<p>像平时说话一样，告诉 AI 你想做什么。<br>它会把你的要求整理成六段，复制就能用。</p>
+<div class="actions"><a class="primary" href="#examples">看看怎么改<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a><a class="under" href="#install">安装到我的助手</a></div></div>
+<img src="swallow.svg" alt="" width="600" height="472">
+</section>
+<section id="examples" class="tint"><div class="wrap sample">
+<div><h2>看看改写前后</h2>
+<p>选一句，看看它会怎么写。</p>
+<div class="choices" role="group" aria-label="切换例子">
+<button aria-pressed="true">陪我练日常英语口语<svg class="icon"><use href="#arrow"/></svg></button>
+<button aria-pressed="false">帮我整理这周的发票<svg class="icon"><use href="#arrow"/></svg></button>
+<button aria-pressed="false">把开会的内容整理成待办清单<svg class="icon"><use href="#arrow"/></svg></button>
+</div></div>
+<article>
+<div class="bar"><h3 id="example-name" aria-live="polite">英语陪练</h3><button class="copy" data-target="result"><svg class="icon"><use href="#copy"/></svg><span>复制提示词</span></button></div>
+<div id="result"></div>
+<textarea hidden id="manual" readonly aria-label="请手动复制下方文字"></textarea>
+</article>
+<noscript>打开浏览器的 JavaScript 即可查看和复制示例。也可以<a href="https://github.com/SherryLi-vc/oral-to-prompt/tree/main/docs/examples">阅读仓库里的例子</a>。</noscript>
+</div></section>
+<section class="wrap install" id="install">
+<div><h2>安装到助手里</h2><p>选好助手，复制命令。<br>在电脑的终端里运行一次就好。</p></div>
+<div>
+<div class="tools" role="group" aria-label="选择助手"><button aria-pressed="true">Codex</button><button aria-pressed="false">Claude Code</button><button aria-pressed="false">Gemini CLI</button></div>
+<div class="command"><code id="command"></code><button class="copy" data-target="command"><svg class="icon"><use href="#copy"/></svg><span>复制命令</span></button></div>
+<p id="how" aria-live="polite"></p><p class="hint">用命令安装需要 Git。自动检查需要 Python 3.9 或更新版本。</p>
+<a class="under" href="https://github.com/SherryLi-vc/oral-to-prompt/releases/latest">下载文件，手动安装</a></div>
+</section>
+<section class="wrap faq" id="questions"><h2>常见问题</h2>
+<div>
+<details><summary>提示词是什么？</summary><p>就是你交给 AI 的一段说明。比如让它陪你练英语时，先听你说完，再挑一个最值得改的地方讲。</p></details>
+<details><summary>我只说了一句话，信息不够怎么办？</summary><p>助手会先问关键问题。比如你说“英语老师”，它可能会问你想练口语，还是要准备考试。你也可以先跳过，让提示词提醒下一位助手补问。</p></details>
+<details><summary>它会直接替我做事吗？</summary><p>它只帮你写清楚要求。你可以先看看写得对不对，再复制给想用的助手。比如请它写一段整理发票的提示词，不会让它去翻你的邮箱。</p></details>
+<details><summary>会把我的话发到网上吗？</summary><p>这页只展示写好的例子，没有输入框。安装后，你的话由自己选用的助手处理。需要查资料时，可以先说“别上网搜”。请别把密码、客户资料等私密内容写进去。</p></details>
+<details><summary>怎么知道资料靠不靠谱？</summary><p>用到外部资料时，需要记下出处，再请人核对原文。程序能检查引文是否出现在摘录里，不能替你判断所有说法是否可靠。</p></details>
+</div></section>
+</main>
+<footer class="wrap"><span>oral-to-prompt</span><a href="https://github.com/SherryLi-vc/oral-to-prompt/blob/main/README.zh-CN.md">使用说明</a><a href="https://github.com/SherryLi-vc/oral-to-prompt/blob/main/LICENSE">MIT 许可</a></footer>
+<div role="status" id="status"></div>
+<script src="app.js"></script></body></html>
