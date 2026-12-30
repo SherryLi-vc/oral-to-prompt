@@ -56,7 +56,7 @@ class Workflow(unittest.TestCase):
     def test_02_confirmed(self):
         self.assertTrue(self.call()['research_allowed'])
         self.assertNotIn('成人口语', self.receipt.read_text())
-        self.assertFalse(self.call('final')['research_allowed'])
+        self.assertIn('证据', str(self.call('final', 1)['reasons']))
 
     def test_only_text_never_authorizes(self):
         self.invoke(0, '--mode', 'text-only', *DRAFT)
@@ -82,7 +82,7 @@ class Workflow(unittest.TestCase):
                 self.assertFalse(self.receipt.exists())
 
     def test_specific_exemption(self):
-        self.record.update(clarify_state='not_needed', evidence='教成人口语')
+        self.record.update(clarify_state='not_needed', evidence='教成人口语', research='provided')
         self.call()
         self.call('final')
 
@@ -179,9 +179,8 @@ class Workflow(unittest.TestCase):
         self.draft = ['--draft-file', str(draft)]
         self.assertIn('索取', str(self.call('final', 1)['reasons']))
 
-    @unittest.expectedFailure
     def test_11_role_drift(self):
         self.source.write_text('英语老师，确认学校班主任', encoding='utf-8')
         self.record.update(fork_label='学校班主任', evidence='确认学校班主任')
         self.call()
-        self.assertFalse(self.call('final', 1)['delivery_allowed'])
+        self.assertIn('角色', str(self.call('final', 1)['reasons']))

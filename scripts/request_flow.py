@@ -6,7 +6,7 @@ import re
 
 FIELDS = {'version', 'request_id', 'lang', 'clarify_state', 'fork_label',
           'evidence', 'research', 'missing_items'}
-ROUTES = {'run', 'pure_task', 'provided', 'polish', 'no_search', 'unresolved'}
+ROUTES = {'run', 'pure_task', 'provided', 'polish', 'no_search', 'unresolved', 'inference_only'}
 NO_SEARCH = re.compile(r"别搜|别调研|不(?:要|许|用|得|可|需|允许)(?:联网|搜索|检索|调研)|禁止(?:联网|搜索|检索|调研)|"
                        r"\b(?:do not|don't|don’t|no|never)\s+(?:web\s+)?(?:search|browse|research)\b", re.I)
 

@@ -9,7 +9,8 @@ from gate_clarify import check as clarify_check
 from gate_six_sections import check as sections_check, parse
 from gate_background_meta import check as meta_check
 from gate_checklist import check as checklist_check
-from request_flow import load_record, check_request, verify_transition
+from assurance import check as assurance_check
+from request_flow import read_json, load_record, check_request, verify_transition
 
 
 def arguments():
@@ -24,7 +25,11 @@ def arguments():
     p.add_argument("--lang", choices=["auto", "zh", "en"])
     p.add_argument("--meta-file")
     p.add_argument("--receipt-file")
+    p.add_argument("--evidence-file")
+    p.add_argument("--review-file")
     a = p.parse_args()
+    if a.mode != "final" and (a.evidence_file or a.review_file):
+        p.error("证据与复核记录只用于 final")
     if a.mode != "pre-research" and not a.draft_file:
         p.error("检查终稿必须提供 --draft-file")
     return a
@@ -53,6 +58,12 @@ def evaluate(a):
         if not errors:
             errors = verify_transition(a.mode, a.receipt_file, source, record)
         results['workflow'] = {'ok': not errors, 'reason': errors}
+    if a.mode == "final" and all(item['ok'] for item in results.values()):
+        bundle = read_json(a.evidence_file) if a.evidence_file else None
+        review = read_json(a.review_file) if a.review_file else None
+        if (a.evidence_file and bundle is None) or (a.review_file and review is None):
+            raise ValueError("证据或复核记录不可为 null")
+        results['assurance'] = assurance_check(record, source, draft, sections, bundle, review)
     reasons = [f"{key}: {why}" for key, result in results.items() for why in result["reason"]]
     return {"ok": not reasons, "mode": a.mode, "results": results, "reasons": reasons,
             "research_allowed": not reasons and a.mode == "pre-research" and record['research'] == "run",
